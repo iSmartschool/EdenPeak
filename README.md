@@ -220,6 +220,26 @@ deployment (step 1.4) — the URL stays the same.
 - **Offline attendance fix:** for a date whose attendance is not saved on the device, only the
   students you mark are sent, so absences already recorded on the server are never overwritten.
 
+### Final audit fixes (29 November 2026)
+
+- **Records could be written to the wrong row.** Several actions found a row and then wrote to it
+  by its row number without holding the lock: saving a setting, editing / deactivating /
+  reactivating a student, a student photo, editing or deleting an expense, and tidying sessions.
+  If someone deleted a row at that moment, the change could land on another record (another
+  student, another expense, or a user account in Settings). They now hold the lock and find
+  the row again at the moment of writing.
+- **Offline payments lost to a fast device clock.** A fee payment or expense saved offline on a
+  phone whose clock runs a day ahead was refused when it reached the server. Dates up to
+  3 days ahead are now recorded as today.
+- **Sign-in** no longer reveals which usernames exist (same response time and the same message
+  either way), and "Account is deactivated" is only shown after the correct password.
+- **Signing out** now also clears the timestamps of the whole-school offline copies, so they are
+  fetched again straight after the next sign-in (previously up to 30 minutes later).
+- **Students with fee write-offs** can no longer be permanently deleted (like students with
+  payments): the approved write-off stays on record.
+- **CSV exports** keep negative numbers (credit balances) as numbers while still blocking
+  spreadsheet formulas.
+
 ### Fee write-offs
 
 Fees → **✂️ Write-offs** (Admin, or a role given *Write off fees…* in Settings → Roles).

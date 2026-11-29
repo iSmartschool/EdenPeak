@@ -516,7 +516,10 @@
   var putsSincePurge = 0;
   function clearUserCache(email) {
     return ready.then(function () { return store.delWhere('cache', function (v) { return v.user === email; }); })
-      .then(function () { return store.del('meta', 'prefetch:' + email); }).catch(function () {});
+      // the "last fetched" marks too (incl. the 30-minute bundles), so signing in again
+      // fetches everything fresh instead of waiting with an empty device
+      .then(function () { var p = 'prefetch:' + email; return store.delWhere('meta', function (v) { return v.key === p || String(v.key).indexOf(p + ':') === 0; }); })
+      .catch(function () {});
   }
   function clearAllCache() {
     return ready.then(function () { return store.delWhere('cache', function () { return true; }); }).catch(function () {});

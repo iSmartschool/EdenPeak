@@ -1150,7 +1150,7 @@ var App = {
       document.getElementById('woExport').onclick=function(){
         var rows=[['Date','Reference','Student ID','Student','Class','Term','Academic Year','Item','Reason','Amount (GH₵)','Details','Status']];
         d.writeOffs.forEach(function(w){ rows.push([w.date,w.reference,w.studentID,w.studentName,w.className,w.term,w.academicYear,w.component,w.reasonCategory,w.amount.toFixed(2),w.note,w.reversed?'Reversed':'Written off']); });
-        var csv=rows.map(function(row){ return row.map(function(cell){ var v=String(cell===null||cell===undefined?'':cell); if (/^[=+\-@]/.test(v)) v="'"+v; return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(','); }).join('\n');
+        var csv=s._toCsv(rows);
         var url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
         var a=document.createElement('a'); a.href=url; a.download='fee_write_offs_'+String(d.academicYear).replace('/','-')+'.csv'; a.click(); URL.revokeObjectURL(url);
       };
@@ -1209,15 +1209,19 @@ var App = {
     if(pages>1) wrap.appendChild(s._buildPagination(s._feeOvPage,pages,total,start,function(p){ s._feeOvPage=p; s._renderFeeOverviewTable(); }));
   },
   // Exports what's on screen (respects filters).
+  // One CSV cell: quoted when needed; text that a spreadsheet would run as a formula
+  // (=, +, -, @ …) gets a leading apostrophe, but plain numbers (e.g. -20.00) stay numbers.
+  _csvCell: function(cell){
+    var v=String(cell===null||cell===undefined?'':cell);
+    if (/^[=+\-@\t\r]/.test(v) && !/^[+\-]?\d+(\.\d+)?$/.test(v)) v="'"+v;
+    return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  },
+  _toCsv: function(rows){ var s=this; return rows.map(function(row){ return row.map(function(c){ return s._csvCell(c); }).join(','); }).join('\n'); },
   _exportFeeOverviewCSV: function(){
     var s=this, data=s._filteredFeeOverview(); if(!data.length){ s.modal.alert('No data to export.'); return; }
     var rows=[['Student ID','Student Name','Class','Arrears (GH₵)','Amount Due (GH₵)','Paid (GH₵)','Balance (GH₵)','Status']];
     data.forEach(function(r){ rows.push([r.studentID,r.studentName,r.classNameFull||r.className,Math.max(0,r.arrears||0).toFixed(2),r.totalDue.toFixed(2),r.totalPaid.toFixed(2),r.balance.toFixed(2),r.status]); });
-    var csv=rows.map(function(row){ return row.map(function(cell){
-      var v=String(cell===null||cell===undefined?'':cell);
-      if (/^[=+\-@]/.test(v)) v="'"+v;   // stop spreadsheet formula injection
-      return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-    }).join(','); }).join('\n');
+    var csv=s._toCsv(rows);
     var url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
     var a=document.createElement('a'); a.href=url; a.download='fee_overview.csv'; a.click(); URL.revokeObjectURL(url);
   },
@@ -3362,7 +3366,8 @@ var App = {
     document.getElementById('cntDebtCsv').onclick=function(){
       var rows=render(); if (!rows||!rows.length) return;
       var csv=[['Student ID','Name','Class','Owes (GH₵)','Days owed']].concat(rows.map(function(r){ return [r.studentID,r.name,r.cls,(-r.balance).toFixed(2),r.days]; }))
-        .map(function(row){ return row.map(function(v){ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(','); }).join('\n');
+;
+      csv=s._toCsv(csv);
       var url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'})); var a=document.createElement('a'); a.href=url; a.download='canteen_debtors.csv'; a.click(); URL.revokeObjectURL(url);
     };
     document.getElementById('cntDebtPrint').onclick=function(){
