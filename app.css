@@ -63,8 +63,8 @@ label{color:var(--text-secondary);font-size:13px;}
 .logout-btn-top:hover{opacity:.8;}
 .stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:30px;}
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px;}
-.stat-card{background:var(--bg-secondary);border:1px solid var(--border);padding:20px;border-radius:16px;text-align:center;}
-.stat-value{font-size:26px;font-weight:800;} .stat-label{font-size:12px;text-transform:uppercase;color:var(--text-muted);margin-top:5px;}
+.stat-card{background:var(--bg-secondary);border:1px solid var(--border);padding:20px;border-radius:16px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.stat-value{font-size:26px;font-weight:800;} .stat-value.stat-money{font-size:clamp(16px,1.6vw,22px);white-space:nowrap;} .stat-label{font-size:12px;text-transform:uppercase;color:var(--text-muted);margin-top:5px;}
 .table-wrap{overflow-x:auto;}
 .data-table{width:100%;border-collapse:collapse;margin-top:10px;}
 .data-table th{background:var(--bg-input);color:var(--text-primary);padding:14px 12px;text-align:left;font-weight:600;text-transform:uppercase;font-size:13px;}
@@ -82,7 +82,8 @@ label{color:var(--text-secondary);font-size:13px;}
 .fee-stat{background:var(--bg-input);padding:16px;border-radius:12px;}
 .fee-stat .label{font-size:11px;text-transform:uppercase;color:var(--text-muted);}
 .fee-stat .value{font-size:20px;font-weight:700;}
-.payment-status{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px;}
+.payment-status{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px;white-space:nowrap;}
+.data-table th,.data-table td.num,.data-table td .btn{white-space:nowrap;}
 .payment-status.full{background:var(--green-bg);color:var(--green);}
 .payment-status.partial{background:var(--gold-bg);color:var(--gold);}
 .payment-status.not-paid{background:var(--red-bg);color:var(--red);}

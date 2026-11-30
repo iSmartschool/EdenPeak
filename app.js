@@ -51,7 +51,7 @@ var App = {
   debounce: function(fn, ms) {
     var t; return function() { var a = arguments, c = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(c,a); }, ms); };
   },
-  money: function(v) { return 'GH₵ ' + (parseFloat(v) || 0).toFixed(2); },
+  money: function(v) { return 'GH₵\u00A0' + (parseFloat(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
   niceDate: function(ymd) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
     if (!m) return ymd || '';
@@ -694,7 +694,7 @@ var App = {
         '<p style="color:var(--text-muted);margin-bottom:16px;">'+s.escapeHtml(s.TERM_NAMES[d.term]||('Term '+d.term))+' — '+s.escapeHtml(d.academicYear)+'</p>'+
         '<div class="stats-grid">'+ defs.map(function(def){
           var val=d[def[0]], display=/^today/.test(def[0])?s.money(val):s.escapeHtml(val);
-          return '<div class="stat-card"><div class="stat-value" style="color:'+def[2]+'">'+display+'</div><div class="stat-label">'+s.escapeHtml(def[1])+'</div></div>';
+          return '<div class="stat-card"><div class="stat-value'+(/^today/.test(def[0])?' stat-money':'')+'" style="color:'+def[2]+'">'+display+'</div><div class="stat-label">'+s.escapeHtml(def[1])+'</div></div>';
         }).join('')+'</div>'+s._quickActionsHtml();
       el.querySelectorAll('[data-qa]').forEach(function(b){ b.onclick=function(){ s._runQuickAction(b.dataset.qa); }; });
       if (showArch) {
@@ -1170,6 +1170,8 @@ var App = {
       s._feeOvData=flat; s._renderFeeOverviewTable();
     }).catch(function(e){ if (document.getElementById('ovTableWrap')) document.getElementById('ovTableWrap').innerHTML=s.errHtml(e); });
   },
+  // Graduates and students who left school appear on the fee list only because they still owe.
+  _isFormerFeeRow: function(r){ return r.className==='GRADUATED' || r.className==='LEFT'; },
   _filteredFeeOverview: function(){
     var s=this, data=s._feeOvData||[];
     if (s._feeOvClass&&s._feeOvClass!=='All') data=data.filter(function(r){ return r.className===s._feeOvClass; });
@@ -1180,12 +1182,22 @@ var App = {
   _renderFeeOverviewTable: function(){
     var s=this, wrap=document.getElementById('ovTableWrap'); if (!wrap) return;
     var data=s._filteredFeeOverview();
-    var tDue=0,tPaid=0,tBal=0,tArr=0,nFull=0,nPartial=0,nUnpaid=0;
-    data.forEach(function(r){ if (r.arrears>0) tArr+=r.arrears; tDue+=r.totalDue; tPaid+=r.totalPaid; tBal+=Math.max(0,r.balance); if(r.status==='Full') nFull++; else if(r.status==='Partial') nPartial++; else nUnpaid++; });
+    var tDue=0,tPaid=0,tBal=0,tArr=0,tCredit=0,nFull=0,nPartial=0,nUnpaid=0,nFormer=0;
+    data.forEach(function(r){ if (r.arrears>0) tArr+=r.arrears; else if (r.arrears<0) tCredit-=r.arrears; tDue+=r.totalDue; tPaid+=r.totalPaid; tBal+=Math.max(0,r.balance);
+      if (s._isFormerFeeRow(r)) nFormer++;
+      if(r.status==='Full') nFull++; else if(r.status==='Partial') nPartial++; else nUnpaid++; });
+    // "Students" counts enrolled students only, so it matches the Dashboard. Graduates and
+    // students who left but still owe are listed in the table and counted separately.
+    var cards=[['Students',data.length-nFormer,'var(--blue)']];
+    if (nFormer) cards.push(['Left / graduated owing',nFormer,'var(--purple)']);
+    cards.push(['Arrears',s.money(tArr),'var(--orange)'],['Total Due',s.money(tDue),'var(--gold)']);
+    // Credit brought forward is taken off what is owed, so it must be shown for
+    // Total Due − Credit − Collected to add up to Outstanding.
+    if (tCredit>0.004) cards.push(['Credit b/f',s.money(tCredit),'var(--teal)']);
+    cards.push(['Collected',s.money(tPaid),'var(--green)'],['Outstanding',s.money(tBal),tBal>0?'var(--red)':'var(--green)'],
+               ['Fully Paid',nFull,'var(--green)'],['Partial',nPartial,'var(--gold)'],['Not Paid',nUnpaid,'var(--red)']);
     document.getElementById('ovSummaryBar').innerHTML = '<div class="stat-strip">'+
-      [['Students',data.length,'var(--blue)'],['Arrears',s.money(tArr),'var(--orange)'],['Total Due',s.money(tDue),'var(--gold)'],['Collected',s.money(tPaid),'var(--green)'],
-       ['Outstanding',s.money(tBal),tBal>0?'var(--red)':'var(--green)'],['Fully Paid',nFull,'var(--green)'],['Partial',nPartial,'var(--gold)'],['Not Paid',nUnpaid,'var(--red)']]
-      .map(function(d){ return '<div class="stat-strip-item"><div class="ssl">'+d[0]+'</div><div class="ssv" style="color:'+d[2]+';">'+d[1]+'</div></div>'; }).join('')+'</div>';
+      cards.map(function(d){ return '<div class="stat-strip-item"><div class="ssl">'+d[0]+'</div><div class="ssv" style="color:'+d[2]+';">'+d[1]+'</div></div>'; }).join('')+'</div>';
     var total=data.length, pages=Math.max(1,Math.ceil(total/s.PAGE_SIZE));
     s._feeOvPage=Math.min(s._feeOvPage,pages);
     var start=(s._feeOvPage-1)*s.PAGE_SIZE, slice=data.slice(start,start+s.PAGE_SIZE);
@@ -1194,7 +1206,7 @@ var App = {
     var rows=slice.map(function(r,i){
       var tr=document.createElement('tr'), sc=r.status==='Full'?'full':(r.status==='Partial'?'partial':'not-paid');
       [start+i+1,r.studentID,r.studentName,(r.formerClass?'Left ('+r.formerClass+')':(r.classNameFull||r.className)),r.arrears>0.004?s.money(r.arrears):'—',s.money(r.totalDue),s.money(r.totalPaid),s.money(r.balance)+(r.writtenOff>0.004?' ✂️':'')].forEach(function(v,ci){
-        var td=tr.insertCell(); td.textContent=v;
+        var td=tr.insertCell(); td.textContent=v; if (ci>=4) td.className='num';
         if(ci===4 && r.arrears>0.004){ td.style.color='var(--orange)'; td.style.fontWeight='600'; }
         if(ci===7){ td.style.color=r.balance>0?'var(--red)':'var(--green)'; td.style.fontWeight='700'; if (r.writtenOff>0.004) td.title=s.money(r.writtenOff)+' written off this term'; }
       });
@@ -1462,10 +1474,13 @@ var App = {
     var s=this, c=document.getElementById('finContent'); c.innerHTML=s.spinner;
     s.call('getAllFeeOverview').then(function(data){
       if(!data||!data.length){ c.innerHTML='<p style="color:var(--text-muted);text-align:center;padding:40px;">No fee data.</p>'; return; }
-      var frag=document.createDocumentFragment(), tDue=0,tPaid=0,tBal=0,tSt=0;
-      data.forEach(function(cls){ cls.students.forEach(function(st){ tDue+=st.totalDue; tPaid+=st.totalPaid; tBal+=Math.max(0,st.balance); tSt++; }); });
+      var frag=document.createDocumentFragment(), tDue=0,tPaid=0,tBal=0,tSt=0,tFormer=0;
+      data.forEach(function(cls){ var former=cls.className==='GRADUATED'||cls.className==='LEFT';
+        cls.students.forEach(function(st){ tDue+=st.totalDue; tPaid+=st.totalPaid; tBal+=Math.max(0,st.balance); if (former) tFormer++; else tSt++; }); });
       var sumDiv=document.createElement('div'); sumDiv.className='summary-grid';
-      [['Total Students',tSt,'var(--blue)'],['Total Due',s.money(tDue),'var(--gold)'],['Collected',s.money(tPaid),'var(--green)'],['Outstanding',s.money(tBal),'var(--red)']].forEach(function(d){
+      var sumCards=[['Total Students',tSt,'var(--blue)']];
+      if (tFormer) sumCards.push(['Left / graduated owing',tFormer,'var(--purple)']);
+      sumCards.concat([['Total Due',s.money(tDue),'var(--gold)'],['Collected',s.money(tPaid),'var(--green)'],['Outstanding',s.money(tBal),'var(--red)']]).forEach(function(d){
         var card=document.createElement('div'); card.style.cssText='background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;';
         card.innerHTML='<div style="font-size:11px;text-transform:uppercase;color:var(--text-muted);">'+d[0]+'</div><div style="font-size:22px;font-weight:800;color:'+d[2]+';">'+d[1]+'</div>';
         sumDiv.appendChild(card);
