@@ -12,4 +12,18 @@
   "workers_dev": true,
   // No extra public preview addresses for every version.
   "preview_urls": false
+},
+  "env": {
+    "bigmama": {
+      "assets": { "directory": "./_site" },
+      "workers_dev": true,
+      "preview_urls": false
+    },
+    "bdlbs": {
+      "assets": { "directory": "./_site" },
+      "workers_dev": true,
+      "preview_urls": false
+    }
+  }
+}
 }
