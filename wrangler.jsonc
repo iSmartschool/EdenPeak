@@ -10,7 +10,7 @@
       "workers_dev": true,
       "preview_urls": false
     },
-    "boledls": {
+    "boledlbs": {
       "assets": { "directory": "./_site" },
       "workers_dev": true,
       "preview_urls": false
