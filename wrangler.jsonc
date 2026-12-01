@@ -1,31 +1,9 @@
-// iSmartSchool – Cloudflare settings (Workers with static assets).
-// Cloudflare runs:  build  "node cloudflare-build.mjs"   then  deploy  "npx wrangler deploy".
-// "name" must match the Worker name you created in the Cloudflare dashboard.
 {
   "name": "ismartschool",
   "compatibility_date": "2026-11-30",
-  // Files only, no server code: the Google Sheet / Apps Script stays the backend.
-  "assets": {
-    "directory": "./_site"
-  },
-  // Served at https://ismartschool.<your-subdomain>.workers.dev
+  "assets": { "directory": "./_site" },
   "workers_dev": true,
-  // No extra public preview addresses for every version.
-  "preview_urls": false// iSmartSchool – Cloudflare settings (Workers with static assets).
-// Cloudflare runs:  build  "node cloudflare-build.mjs"   then  deploy  "npx wrangler deploy".
-// "name" must match the Worker name you created in the Cloudflare dashboard.
-{
-  "name": "ismartschool",
-  "compatibility_date": "2026-11-30",
-  // Files only, no server code: the Google Sheet / Apps Script stays the backend.
-  "assets": {
-    "directory": "./_site"
-  },
-  // Served at https://ismartschool.<your-subdomain>.workers.dev
-  "workers_dev": true,
-  // No extra public preview addresses for every version.
   "preview_urls": false,
-  // One block per extra school. Cloudflare project name: ismartschool-<short name>
   "env": {
     "bigmama": {
       "assets": { "directory": "./_site" },
@@ -38,19 +16,4 @@
       "preview_urls": false
     }
   }
-}
-},
-  "env": {
-    "bigmama": {
-      "assets": { "directory": "./_site" },
-      "workers_dev": true,
-      "preview_urls": false
-    },
-    "boledlbs": {
-      "assets": { "directory": "./_site" },
-      "workers_dev": true,
-      "preview_urls": false
-    }
-  }
-}
 }
