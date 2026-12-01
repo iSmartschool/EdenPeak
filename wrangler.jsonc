@@ -19,6 +19,11 @@
       "assets": { "directory": "./_site" },
       "workers_dev": true,
       "preview_urls": false
+ },
+    "neo": {
+      "assets": { "directory": "./_site" },
+      "workers_dev": true,
+      "preview_urls": false
     }
   }
 }
