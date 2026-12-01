@@ -19,7 +19,7 @@
       "workers_dev": true,
       "preview_urls": false
     },
-    "bdlbs": {
+    "boledlbs": {
       "assets": { "directory": "./_site" },
       "workers_dev": true,
       "preview_urls": false
