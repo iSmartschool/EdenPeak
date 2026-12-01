@@ -38,5 +38,10 @@ window.ISS_CONFIG = {
 
   // Leave false. true lets other websites show this app inside a frame (only needed if you
   // embed it on purpose, e.g. in Google Sites).
-  allowFraming: false
+  allowFraming: false,
+
+  // Only for the OLD address after the app has moved (for example from GitHub Pages to
+  // Cloudflare). Leave empty. The build fills it from the MOVED_TO_URL variable; the old
+  // copy then sends staff to the new address once this device has nothing left to send.
+  movedTo: ''
 };

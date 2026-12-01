@@ -44,7 +44,7 @@ self.addEventListener('install', (event) => {
     await Promise.all(PRECACHE.map(async (url) => {
       const res = await fetch(new Request(url, { cache: 'reload' }));
       if (!res.ok) throw new Error('Precache failed for ' + url + ' (' + res.status + ')');
-      await cache.put(url, res);
+      await cache.put(url, await clean(res));
     }));
     // First install: take over straight away. Updates wait until the user
     // presses "Update now" (see pwa.js).
@@ -77,6 +77,15 @@ self.addEventListener('message', (event) => {
 
 function scopeUrl(path) { return new URL(path, self.registration.scope).href; }
 
+// Some hosts (Cloudflare among them) answer index.html with a redirect to "./".
+// A response that went through a redirect may not be used to answer a page
+// load (the browser shows a network error), so a fresh copy is stored instead,
+// keeping its body, status and headers (including the security headers).
+async function clean(res) {
+  if (!res.redirected) return res;
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;                       // API POSTs go straight to the network
@@ -89,7 +98,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
-      const hit = await cache.match('index.html');
+      const hit = (await cache.match('./')) || (await cache.match('index.html'));
       if (hit) return hit;
       try { return await fetch(req); }
       catch (e) { return new Response('<h1>Offline</h1><p>iSmartSchool has not finished saving itself on this device yet. Connect once and reload.</p>',

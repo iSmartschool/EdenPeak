@@ -1019,6 +1019,9 @@
     outbox: function () {
       return loadOutbox().then(function (all) { return session ? all.filter(function (i) { return i.user === session.email; }) : []; });
     },
+    // Everything still waiting on this device, for every user and in every state
+    // (waiting, failed, needs attention). Used before moving to a new address.
+    deviceOutboxCount: function () { return loadOutbox().then(function (all) { return (all || []).length; }); },
     otherUsersPending: function () {
       return outboxMem.filter(function (i) { return (!session || i.user !== session.email) && i.status === 'pending'; }).length;
     },
