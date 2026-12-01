@@ -348,3 +348,4 @@ work. The browser DevTools → Network → *Offline* switch simulates no interne
 | Offline the app shows the sign-in page | *Keep me signed in* was not ticked at the last sign-in (by design for shared devices). |
 | The app shows only "Open iSmartSchool in its own window" | It was opened inside another website's frame. Open the link, or set `allowFraming: true` in `config.js` if you embed it on purpose. |
 | Signed out after a break | The device was used without *Keep me signed in*: it signs out after `idleLockMinutes` (30) without activity. |
+
