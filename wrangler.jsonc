@@ -24,6 +24,12 @@
       "assets": { "directory": "./_site" },
       "workers_dev": true,
       "preview_urls": false
+    },
+
+    "victory": {
+      "assets": { "directory": "./_site" },
+      "workers_dev": true,
+      "preview_urls": false
     }
   }
 }
