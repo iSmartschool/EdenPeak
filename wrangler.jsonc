@@ -30,6 +30,12 @@
       "assets": { "directory": "./_site" },
       "workers_dev": true,
       "preview_urls": false
+ },
+
+    "test": {
+      "assets": { "directory": "./_site" },
+      "workers_dev": true,
+      "preview_urls": false
     }
   }
 }
